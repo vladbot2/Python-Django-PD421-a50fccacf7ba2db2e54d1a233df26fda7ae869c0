@@ -1,0 +1,130 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block mystyles %}
+<link rel="stylesheet" href="{% static 'css/cropper.css' %}">
+{% endblock %}
+
+{% block content %}
+<h1 class="text-center">Додати категорію</h1>
+
+<div class="row">
+  <form class="col-md-6 offset-md-3 needs-validation" method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+
+    <div class="mb-3">
+      <label for="name" class="form-label">Назва</label>
+      <input type="text" class="form-control" id="name" name="name" required>
+      <div class="invalid-feedback">Введіть назву</div>
+    </div>
+
+    <div class="mb-3">
+      <label for="image" class="form-label" style="cursor:pointer;">
+        <img src="/images/noimage.jpg" id="imgView" width="200">
+      </label>
+      <input type="file" class="d-none" id="image" name="image" accept="image/*" required>
+      <div class="invalid-feedback">Завантажте зображення</div>
+    </div>
+
+    <div class="form-check mb-3">
+      <input type="checkbox" class="form-check-input" id="is_active" name="is_active" value="checked" checked>
+      <label class="form-check-label" for="is_active">Активна</label>
+    </div>
+
+    <div class="mb-3">
+      <label for="description" class="form-label">Опис</label>
+      <textarea id="description" name="description"></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Додати</button>
+  </form>
+</div>
+
+<!-- Modal -->
+<div class="modal fade" id="exampleModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Обрізка зображення</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <img id="imagePreview" width="100%">
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Скасувати</button>
+        <button type="button" id="btnCroppedImage" class="btn btn-primary">Зберегти</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/cropper.js' %}"></script>
+<script src="https://cdn.tiny.cloud/1/vvjvo7kl3d6bh5xriji4khj5vcgeynj3hvajabce6xamq664/tinymce/8/tinymce.min.js"></script>
+
+<script>
+tinymce.init({
+  selector: 'textarea',
+  menubar: false
+});
+</script>
+
+<script>
+window.addEventListener('load', () => {
+  const image = document.getElementById('image')
+  const imgView = document.getElementById('imgView')
+  const imagePreview = document.getElementById('imagePreview')
+  const btnCroppedImage = document.getElementById('btnCroppedImage')
+  const modal = new bootstrap.Modal(document.getElementById('exampleModal'))
+
+  let cropper = null
+
+  image.addEventListener('change', e => {
+    const file = e.target.files[0]
+    if (!file) return
+    imagePreview.src = URL.createObjectURL(file)
+    modal.show()
+  })
+
+  document.getElementById('exampleModal').addEventListener('shown.bs.modal', () => {
+    cropper = new Cropper(imagePreview, { autoCropArea: 0.8 })
+  })
+
+  document.getElementById('exampleModal').addEventListener('hidden.bs.modal', () => {
+    if (cropper) {
+      cropper.destroy()
+      cropper = null
+    }
+  })
+
+  btnCroppedImage.addEventListener('click', () => {
+    cropper.getCroppedCanvas().toBlob(blob => {
+      const file = new File([blob], crypto.randomUUID() + '.png', { type: 'image/png' })
+      const dt = new DataTransfer()
+      dt.items.add(file)
+      image.files = dt.files
+      imgView.src = URL.createObjectURL(file)
+    })
+    modal.hide()
+  })
+})
+</script>
+
+<script>
+(() => {
+  const forms = document.querySelectorAll('.needs-validation')
+  Array.from(forms).forEach(form => {
+    form.addEventListener('submit', event => {
+      tinymce.triggerSave()
+      if (!form.checkValidity()) {
+        event.preventDefault()
+        event.stopPropagation()
+      }
+      form.classList.add('was-validated')
+    })
+  })
+})()
+</script>
+{% endblock %}

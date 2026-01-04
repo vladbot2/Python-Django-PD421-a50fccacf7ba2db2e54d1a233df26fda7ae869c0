@@ -1,0 +1,64 @@
+{% extends 'layout.html' %}
+
+{% block content %}
+<h1 class="text-center">Список категорій</h1>
+
+<a href="{% url 'categories:add_category' %}" class="btn btn-success mb-3">
+    Додати
+</a>
+
+<table class="table table-bordered">
+    <tr>
+        <th>Назва</th>
+        <th>Опис</th>
+        <th>Зображення</th>
+        <th>Дії</th>
+    </tr>
+
+    {% for category in categories %}
+    <tr>
+        <td>{{ category.name }}</td>
+        <td>{{ category.description }}</td>
+        <td>
+            {% if category.image %}
+                <img src="{{ category.image.url }}" width="100">
+            {% endif %}
+        </td>
+        <td>
+            <a href="{% url 'categories:edit_category' category.id %}"
+               class="btn btn-warning btn-sm">
+                Редагувати
+            </a>
+
+            <button class="btn btn-danger btn-sm"
+                    data-bs-toggle="modal"
+                    data-bs-target="#deleteModal{{ category.id }}">
+                Видалити
+            </button>
+        </td>
+    </tr>
+
+    <div class="modal fade" id="deleteModal{{ category.id }}" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Підтвердження</h5>
+                </div>
+                <div class="modal-body">
+                    Видалити категорію <b>{{ category.name }}</b>?
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" data-bs-dismiss="modal">
+                        Ні
+                    </button>
+                    <a href="{% url 'categories:delete_category' category.id %}"
+                       class="btn btn-danger">
+                        Так
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</table>
+{% endblock %}
